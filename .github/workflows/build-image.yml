@@ -54,7 +54,11 @@ jobs:
 
       - name: Get Hexa
         run: |
-          git clone --depth 1 https://github.com/hexalang/Hexa.git ../Hexa
+          git clone https://github.com/hexalang/Hexa.git ../Hexa
+          Push-Location ../Hexa
+          $tag = git describe --tags --abbrev=0 2>$null
+          if ($tag) { git checkout $tag } else { git checkout HEAD~50 }
+          Pop-Location
 
       - name: Get Teapot
         run: |
