@@ -2,7 +2,7 @@ Disclaimer & Known Issues
 
 As with any pre-release software, there are some known issues in this beta release.
 Check the public project board for known regressions, as well as the progress towards the stable release.
-
+в
 And as always:
 
 - We do not recommend using beta builds on your primary device, as irrecoverable crashes and data loss are possible.
