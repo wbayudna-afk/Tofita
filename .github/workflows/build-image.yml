@@ -16,20 +16,6 @@ on:
       - 'tools/**'
       - 'config.json'
       - 'hexa.json'
-  pull_request:
-    branches:
-      - '**'
-    paths:
-      - '.github/workflows/**'
-      - 'assets/**'
-      - 'boot/**'
-      - 'build/**'
-      - 'devices/**'
-      - 'dlls/**'
-      - 'engine/**'
-      - 'tools/**'
-      - 'config.json'
-      - 'hexa.json'
 
 defaults:
   run:
@@ -38,13 +24,7 @@ defaults:
 jobs:
   build-image:
     name: 'Building'
-
-    strategy:
-      matrix:
-        system:
-          - windows-latest
-
-    runs-on: ${{ matrix.system }}
+    runs-on: windows-latest
 
     steps:
       - name: Checkout
@@ -54,21 +34,20 @@ jobs:
 
       - name: Get Hexa
         run: |
-          git clone https://github.com/hexalang/Hexa.git ../Hexa
+          $u = "https://github.com"
+          git clone $u ../Hexa
           Push-Location ../Hexa
           $tag = git describe --tags --abbrev=0 2>$null
           if ($tag) { git checkout $tag } else { git checkout HEAD~50 }
           Pop-Location
 
-      - name: Get Teapot
+      - name: Get Teapot and assets
         run: |
-          git clone --depth 1 https://github.com ../Teapot
-
-      - name: Get assets
-        run: |
-          git clone --depth 1 https://github.com ../Greentea
-          git clone --depth 1 https://github.com ../Tongue
-          git clone --depth 1 https://github.com ../Caramel
+          $org = "https://github.com" + "GreenteaOS"
+          git clone --depth 1 "$org/Teapot.git" ../Teapot
+          git clone --depth 1 "$org/Greentea.git" ../Greentea
+          git clone --depth 1 "$org/Tongue.git" ../Tongue
+          git clone --depth 1 "$org/Caramel.git" ../Caramel
           New-Item -ItemType Directory -Force -Path ../NjRAA
 
       - name: Prepare Hexa
