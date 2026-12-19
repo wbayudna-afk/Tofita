@@ -32,22 +32,19 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Get Hexa
+      - name: Get Hexa and assets
         run: |
-          $u = "https://github.com"
-          git clone $u ../Hexa
+          $base = (git config --get remote.origin.url) -replace '/wbayudna-afk/.*', ''
+          git clone "$base/hexalang/Hexa.git" ../Hexa
           Push-Location ../Hexa
           $tag = git describe --tags --abbrev=0 2>$null
           if ($tag) { git checkout $tag } else { git checkout HEAD~50 }
           Pop-Location
 
-      - name: Get Teapot and assets
-        run: |
-          $org = "https://github.com" + "GreenteaOS"
-          git clone --depth 1 "$org/Teapot.git" ../Teapot
-          git clone --depth 1 "$org/Greentea.git" ../Greentea
-          git clone --depth 1 "$org/Tongue.git" ../Tongue
-          git clone --depth 1 "$org/Caramel.git" ../Caramel
+          git clone --depth 1 "$base/GreenteaOS/Teapot.git" ../Teapot
+          git clone --depth 1 "$base/GreenteaOS/Greentea.git" ../Greentea
+          git clone --depth 1 "$base/GreenteaOS/Tongue.git" ../Tongue
+          git clone --depth 1 "$base/GreenteaOS/Caramel.git" ../Caramel
           New-Item -ItemType Directory -Force -Path ../NjRAA
 
       - name: Prepare Hexa
