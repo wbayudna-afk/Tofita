@@ -1,8 +1,21 @@
 name: 'Build image'
 
 on:
-  workflow_dispatch:
   push:
+    branches:
+      - '**'
+    paths:
+      - '.github/workflows/**'
+      - 'assets/**'
+      - 'boot/**'
+      - 'build/**'
+      - 'devices/**'
+      - 'dlls/**'
+      - 'engine/**'
+      - 'tools/**'
+      - 'config.json'
+      - 'hexa.json'
+  pull_request:
     branches:
       - '**'
     paths:
@@ -24,7 +37,13 @@ defaults:
 jobs:
   build-image:
     name: 'Building'
-    runs-on: windows-latest
+
+    strategy:
+      matrix:
+        system:
+          - windows-latest
+
+    runs-on: ${{ matrix.system }}
 
     steps:
       - name: Checkout
@@ -32,39 +51,35 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Get Hexa and assets
+      - name: Get Hexa
         run: |
-          $base = (git config --get remote.origin.url) -replace '/wbayudna-afk/.*', ''
-          git clone "$base/hexalang/Hexa.git" ../Hexa
-          Push-Location ../Hexa
-          $tag = git describe --tags --abbrev=0 2>$null
-          if ($tag) { git checkout $tag } else { git checkout HEAD~50 }
-          Pop-Location
+          git clone --depth 1 https://github.com/hexalang/Hexa.git ../Hexa
 
-          git clone --depth 1 "$base/GreenteaOS/Teapot.git" ../Teapot
-          git clone --depth 1 "$base/GreenteaOS/Greentea.git" ../Greentea
-          git clone --depth 1 "$base/GreenteaOS/Tongue.git" ../Tongue
-          git clone --depth 1 "$base/GreenteaOS/Caramel.git" ../Caramel
-          New-Item -ItemType Directory -Force -Path ../Tongue
-          New-Item -ItemType Directory -Force -Path ../NjRAA
+      - name: Get Teapot
+        run: |
+          git clone --depth 1 https://github.com/GreenteaOS/Teapot.git ../Teapot
+
+      - name: Get assets
+        run: |
+          git clone --depth 1 https://github.com/GreenteaOS/Greentea.git ../Greentea
+          git clone --depth 1 https://github.com/GreenteaOS/Tongue.git ../Tongue
+          git clone --depth 1 https://github.com/GreenteaOS/NjRAA.git ../NjRAA
+          git clone --depth 1 https://github.com/GreenteaOS/Caramel.git ../Caramel
 
       - name: Prepare Hexa
         run: |
-          Push-Location ../Hexa
-          ../Teapot/node-v18.1.0-win-x64/node --trace-uncaught bootstrap.js hexa.json
-          ../Teapot/node-v18.1.0-win-x64/node --trace-uncaught hexa-node.js hexa.json
-          ../Teapot/node-v18.1.0-win-x64/node --trace-uncaught hexa-node.js hexa.json
-          Pop-Location
+          ../Teapot/node-v18.1.0-win-x64/node --trace-uncaught ../Hexa/bootstrap.js ../Hexa/hexa.json
+          ../Teapot/node-v18.1.0-win-x64/node --trace-uncaught ../Hexa/hexa-node.js ../Hexa/hexa.json
+          ../Teapot/node-v18.1.0-win-x64/node --trace-uncaught ../Hexa/hexa-node.js ../Hexa/hexa.json
 
       - name: Build Tofita
         run: |
-          $env:Path += ";$(Resolve-Path ..\Hexa)"
+          $env:Path += ";.\..\Hexa"
+          $ErrorActionPreference = 'SilentlyContinue'
           cmd.exe /c 'build.bat'
-          New-Item -ItemType Directory -Force -Path output
-          Get-ChildItem -Path C:\, D:\, .. -Filter *.iso -Recurse -ErrorAction SilentlyContinue | Copy-Item -Destination output\ -Force
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: greentea-uefi64-image-${{ github.sha }}
-          path: output/*.iso
+          path: C:\Tea\greenteaos-uefi64.iso
