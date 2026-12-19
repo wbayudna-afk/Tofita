@@ -45,6 +45,7 @@ jobs:
           git clone --depth 1 "$base/GreenteaOS/Greentea.git" ../Greentea
           git clone --depth 1 "$base/GreenteaOS/Tongue.git" ../Tongue
           git clone --depth 1 "$base/GreenteaOS/Caramel.git" ../Caramel
+          New-Item -ItemType Directory -Force -Path ../Tongue
           New-Item -ItemType Directory -Force -Path ../NjRAA
 
       - name: Prepare Hexa
